@@ -576,16 +576,17 @@ function renderItemsTab() {
             }
         };
         
-        div.onauxclick = (e) => {
-            if (e.button === 1 && item.name === "Император") {
-                e.preventDefault();
-                window.emperorMiddleClicks = (window.emperorMiddleClicks || 0) + 1;
-                if (window.emperorMiddleClicks >= 10) checkQuests("emperor_click_trigger");
-            }
-        };
-        
         div.onmousedown = (e) => { 
-            if (e.button === 1) return; 
+            if (e.button === 1) {
+                e.preventDefault();
+                if (item.name === "Император") {
+                    window.emperorMiddleClicks = (window.emperorMiddleClicks || 0) + 1;
+                    if (window.emperorMiddleClicks >= 10) {
+                        checkQuests("emperor_click_trigger");
+                    }
+                }
+                return;
+            }
             
             const bgMusicEl = document.getElementById('bg-music');
             if (item.name === "Ярость" && bgMusicEl && bgMusicEl.volume >= 0.99) {
@@ -823,9 +824,22 @@ function startDragProcess(e, element, shiftX, shiftY) {
 }
 
 document.getElementById('workspace').onmousedown = function(e) {
-    if (isDraggingNow) return; 
     const targetItem = e.target.closest('.item.on-desk');
     if (!targetItem) return;
+
+    if (e.button === 1) {
+        e.preventDefault();
+        const cleanName = (targetItem.dataset.name || "").replace("•", "").trim();
+        if (cleanName === "Император") {
+            window.emperorMiddleClicks = (window.emperorMiddleClicks || 0) + 1;
+            if (window.emperorMiddleClicks >= 10) {
+                checkQuests("emperor_click_trigger");
+            }
+        }
+        return;
+    }
+
+    if (isDraggingNow) return; 
     e.preventDefault();
     isDraggingNow = true; 
     let shiftX = e.clientX - targetItem.getBoundingClientRect().left;
