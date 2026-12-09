@@ -576,23 +576,17 @@ function renderItemsTab() {
             }
         };
         
-        div.onauxclick = (e) => {
-            if (e.button === 1 && item.name === "Император") {
-                e.preventDefault();
-                window.emperorMiddleClicks = (window.emperorMiddleClicks || 0) + 1;
-                if (window.emperorMiddleClicks >= 10) checkQuests("emperor_click_trigger");
-            }
-        };
-        
         div.onmousedown = (e) => { 
-            if (e.button === 1) return; 
-            
-            const bgMusicEl = document.getElementById('bg-music');
-            if (item.name === "Ярость" && bgMusicEl && bgMusicEl.volume >= 0.99) {
-                stats.furyMaxVolumeClicks = (stats.furyMaxVolumeClicks || 0) + 1;
-                if (stats.furyMaxVolumeClicks >= 20) {
-                    checkQuests("where_is_he_trigger");
+            // Обработка нажатия на колёсико мыши (средняя кнопка)
+            if (e.button === 1) {
+                e.preventDefault(); // Отключаем стандартную автопрокрутку браузера
+                if (item.name === "Император") {
+                    window.emperorMiddleClicks = (window.emperorMiddleClicks || 0) + 1;
+                    if (window.emperorMiddleClicks >= 10) {
+                        checkQuests("emperor_click_trigger");
+                    }
                 }
+                return; 
             }
 
             const dItemsOnDesk = Array.from(document.querySelectorAll('.item.on-desk')).map(el => el.dataset.name);
